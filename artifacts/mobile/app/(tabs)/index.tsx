@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Platform,
   ImageBackground,
+  Image,
   Dimensions,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -48,11 +49,7 @@ export default function HomeScreen() {
         resizeMode="cover"
       >
         <View style={styles.heroOverlay} />
-        <View style={styles.heroTopRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.greeting}>AI Proof</Text>
-            <Text style={styles.subtitle}>Your IT career</Text>
-          </View>
+        <View style={styles.heroActions}>
           <TouchableOpacity
             style={styles.cartIconBtn}
             onPress={() => router.push("/(tabs)/cart")}
@@ -73,6 +70,11 @@ export default function HomeScreen() {
             <Feather name="log-out" size={20} color="#fff" />
           </TouchableOpacity>
         </View>
+        <Image
+          source={require("@/assets/images/ai-proof-logo.png")}
+          style={styles.brandLogo}
+          resizeMode="contain"
+        />
       </ImageBackground>
 
       <View style={styles.content}>
@@ -106,10 +108,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0a0e1a" },
   heroBg: { width: SCREEN_WIDTH, paddingHorizontal: 20, paddingBottom: 40 },
   heroImage: { width: "100%", height: "100%" },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.35)" },
-  heroTopRow: { flexDirection: "row", alignItems: "flex-start", zIndex: 1, gap: 10 },
-  greeting: { fontSize: 28, fontFamily: "Inter_700Bold", color: "#fff", marginTop: 16 },
-  subtitle: { fontSize: 16, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.8)", marginTop: 4 },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.25)" },
+  heroActions: { flexDirection: "row", justifyContent: "flex-end", zIndex: 1, gap: 10 },
+  brandLogo: { width: SCREEN_WIDTH - 40, height: 120, alignSelf: "center", zIndex: 1, marginTop: 8 },
   cartIconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginTop: 16 },
   cartBadge: { position: "absolute", top: -2, right: -2, backgroundColor: "#EF4444", borderRadius: 10, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   cartBadgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
