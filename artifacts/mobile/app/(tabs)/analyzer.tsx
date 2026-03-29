@@ -163,7 +163,7 @@ export default function AnalyzerScreen() {
                 onPress={() => router.push("/(tabs)/transformation")}
                 activeOpacity={0.7}
               >
-                <Text style={styles.nextBtnText}>View Next Step</Text>
+                <Text style={styles.nextBtnText}>Evolve</Text>
                 <Feather name="arrow-right" size={18} color="#fff" />
               </TouchableOpacity>
             </View>
