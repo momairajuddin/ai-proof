@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  Linking,
   Platform,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -18,25 +17,63 @@ import Colors from "@/constants/colors";
 
 const C = Colors.light;
 
-const STRIPE_LINK = "https://buy.stripe.com/test_placeholder";
-
 const roleIcons: Record<string, "cpu" | "check-square" | "database"> = {
   "AI Product Strategist": "cpu",
   "AI QA Engineer": "check-square",
   "AI Data Pipeline Architect": "database",
 };
 
+const PERSONAIZE_PLANS = [
+  {
+    id: "personaize-career-coaching",
+    name: "PersonAIize Career Coaching",
+    description: "1-on-1 AI career coaching sessions tailored to your role and goals",
+    price: 149.99,
+  },
+  {
+    id: "personaize-skills-assessment",
+    name: "PersonAIize Skills Assessment",
+    description: "Comprehensive AI readiness assessment with personalized roadmap",
+    price: 79.99,
+  },
+  {
+    id: "personaize-resume-optimizer",
+    name: "PersonAIize Resume Optimizer",
+    description: "AI-powered resume optimization for emerging tech roles",
+    price: 49.99,
+  },
+];
+
 export default function EmergingScreen() {
   const insets = useSafeAreaInsets();
-  const { experienceLevel, toggleCompletedItem, isItemCompleted } = useAppContext();
+  const { experienceLevel, toggleCompletedItem, isItemCompleted, addToCart, isInCart } = useAppContext();
   const { data: emergingRoles, isLoading } = useListEmergingRoles();
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [personaizeExpanded, setPersonaizeExpanded] = useState(false);
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
-  const handleBuy = () => {
-    Linking.openURL(STRIPE_LINK);
+  const handleAddToCart = (roleId: number, roleName: string) => {
+    if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    addToCart({
+      id: `emerging-plan-${roleId}`,
+      name: `${roleName} Training`,
+      description: `Complete training plan for ${roleName}`,
+      price: 199.99,
+      type: "emerging-training",
+    });
+  };
+
+  const handleAddPersonaize = (plan: typeof PERSONAIZE_PLANS[0]) => {
+    if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    addToCart({
+      id: plan.id,
+      name: plan.name,
+      description: plan.description,
+      price: plan.price,
+      type: "personaize",
+    });
   };
 
   return (
@@ -45,8 +82,57 @@ export default function EmergingScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 100 + webBottomPad }}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>Emerging Roles</Text>
+      <Text style={styles.title}>Person AI ize</Text>
       <Text style={styles.subtitle}>Top AI-driven careers to explore</Text>
+
+      <TouchableOpacity
+        style={[styles.personaizeCard, personaizeExpanded && styles.personaizeCardExpanded]}
+        onPress={() => {
+          if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          setPersonaizeExpanded(!personaizeExpanded);
+        }}
+        activeOpacity={0.7}
+      >
+        <View style={styles.personaizeHeader}>
+          <View style={styles.personaizeIconBg}>
+            <Feather name="zap" size={22} color="#8B5CF6" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.personaizeName}>Person AI ize</Text>
+            <Text style={styles.personaizeSubtext}>Personalized AI career services</Text>
+          </View>
+          <Feather
+            name={personaizeExpanded ? "chevron-up" : "chevron-down"}
+            size={20}
+            color={C.textSecondary}
+          />
+        </View>
+      </TouchableOpacity>
+
+      {personaizeExpanded && (
+        <View style={styles.personaizeExpSection}>
+          {PERSONAIZE_PLANS.map((plan) => {
+            const inCart = isInCart(plan.id);
+            return (
+              <View key={plan.id} style={styles.personaizePlanCard}>
+                <View style={styles.personaizePlanInfo}>
+                  <Text style={styles.personaizePlanName}>{plan.name}</Text>
+                  <Text style={styles.personaizePlanDesc}>{plan.description}</Text>
+                  <Text style={styles.personaizePlanPrice}>${plan.price.toFixed(2)}</Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.addCartMiniBtn, inCart && styles.addCartMiniBtnAdded]}
+                  onPress={() => !inCart && handleAddPersonaize(plan)}
+                  activeOpacity={inCart ? 1 : 0.7}
+                >
+                  <Feather name={inCart ? "check" : "shopping-cart"} size={14} color="#fff" />
+                  <Text style={styles.addCartMiniBtnText}>{inCart ? "Added" : "Buy"}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+        </View>
+      )}
 
       {isLoading ? (
         <ActivityIndicator size="large" color={C.tint} style={{ marginTop: 40 }} />
@@ -54,6 +140,7 @@ export default function EmergingScreen() {
         emergingRoles?.map((role) => {
           const isExpanded = expandedId === role.id;
           const icon = roleIcons[role.name] || "star";
+          const inCart = isInCart(`emerging-plan-${role.id}`);
           return (
             <View key={role.id}>
               <TouchableOpacity
@@ -149,9 +236,13 @@ export default function EmergingScreen() {
                     })}
                   </View>
 
-                  <TouchableOpacity style={styles.buyBtn} onPress={handleBuy} activeOpacity={0.7}>
-                    <Feather name="shopping-cart" size={18} color="#fff" />
-                    <Text style={styles.buyBtnText}>Buy Training Plan</Text>
+                  <TouchableOpacity
+                    style={[styles.buyBtn, inCart && styles.buyBtnAdded]}
+                    onPress={() => !inCart && handleAddToCart(role.id, role.name)}
+                    activeOpacity={inCart ? 1 : 0.7}
+                  >
+                    <Feather name={inCart ? "check" : "shopping-cart"} size={18} color="#fff" />
+                    <Text style={styles.buyBtnText}>{inCart ? "Added to Cart" : "Add to Cart"}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -167,6 +258,21 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.background, paddingHorizontal: 20 },
   title: { fontSize: 24, fontFamily: "Inter_700Bold", color: C.text, marginTop: 16 },
   subtitle: { fontSize: 15, fontFamily: "Inter_400Regular", color: C.textSecondary, marginTop: 4, marginBottom: 24 },
+  personaizeCard: { backgroundColor: "#8B5CF6" + "12", borderRadius: 16, padding: 20, marginBottom: 4, borderWidth: 1, borderColor: "#8B5CF6" + "30" },
+  personaizeCardExpanded: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, marginBottom: 0 },
+  personaizeHeader: { flexDirection: "row", alignItems: "center", gap: 14 },
+  personaizeIconBg: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#8B5CF6" + "20", alignItems: "center", justifyContent: "center" },
+  personaizeName: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#8B5CF6" },
+  personaizeSubtext: { fontSize: 13, fontFamily: "Inter_400Regular", color: C.textSecondary, marginTop: 2 },
+  personaizeExpSection: { backgroundColor: "#8B5CF6" + "08", borderBottomLeftRadius: 16, borderBottomRightRadius: 16, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 16, borderWidth: 1, borderTopWidth: 0, borderColor: "#8B5CF6" + "30" },
+  personaizePlanCard: { flexDirection: "row", alignItems: "center", backgroundColor: C.surface, borderRadius: 12, padding: 14, marginBottom: 8, gap: 12 },
+  personaizePlanInfo: { flex: 1 },
+  personaizePlanName: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: C.text },
+  personaizePlanDesc: { fontSize: 12, fontFamily: "Inter_400Regular", color: C.textSecondary, marginTop: 2, lineHeight: 16 },
+  personaizePlanPrice: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#8B5CF6", marginTop: 4 },
+  addCartMiniBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#8B5CF6", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  addCartMiniBtnAdded: { backgroundColor: C.success },
+  addCartMiniBtnText: { color: "#fff", fontSize: 12, fontFamily: "Inter_600SemiBold" },
   roleCard: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginBottom: 4, shadowColor: C.cardShadow, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8, elevation: 2 },
   roleCardExpanded: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, marginBottom: 0 },
   roleHeader: { flexDirection: "row", alignItems: "center", gap: 14 },
@@ -194,5 +300,6 @@ const styles = StyleSheet.create({
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   checkboxChecked: { backgroundColor: C.success, borderColor: C.success },
   buyBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: C.tintDark, borderRadius: 12, paddingVertical: 14, marginTop: 8 },
+  buyBtnAdded: { backgroundColor: C.success },
   buyBtnText: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
 });

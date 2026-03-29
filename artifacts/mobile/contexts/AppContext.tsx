@@ -8,6 +8,7 @@ const DEVICE_ID_KEY = "@ai_career_device_id";
 const SELECTED_ROLE_KEY = "@ai_career_selected_role";
 const EXPERIENCE_LEVEL_KEY = "@ai_career_experience_level";
 const COMPLETED_ITEMS_KEY = "@ai_career_completed_items";
+const CART_ITEMS_KEY = "@ai_career_cart_items";
 
 function generateDeviceId(): string {
   return Date.now().toString() + Math.random().toString(36).substr(2, 9);
@@ -15,16 +16,29 @@ function generateDeviceId(): string {
 
 type ExperienceLevel = "Beginner" | "Intermediate" | "Advanced";
 
+export interface CartItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  type: "role-training" | "emerging-training" | "personaize";
+}
+
 interface AppState {
   deviceId: string;
   selectedRoleId: number | null;
   experienceLevel: ExperienceLevel;
   completedItems: string[];
   isLoading: boolean;
+  cartItems: CartItem[];
   setSelectedRoleId: (id: number | null) => void;
   setExperienceLevel: (level: ExperienceLevel) => void;
   toggleCompletedItem: (item: string) => void;
   isItemCompleted: (item: string) => boolean;
+  addToCart: (item: CartItem) => void;
+  removeFromCart: (id: string) => void;
+  clearCart: () => void;
+  isInCart: (id: string) => boolean;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -34,6 +48,7 @@ function AppProviderInner({ children }: { children: ReactNode }) {
   const [selectedRoleId, setSelectedRoleIdState] = useState<number | null>(null);
   const [experienceLevel, setExperienceLevelState] = useState<ExperienceLevel>("Beginner");
   const [completedItems, setCompletedItemsState] = useState<string[]>([]);
+  const [cartItems, setCartItemsState] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [localReady, setLocalReady] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -64,6 +79,9 @@ function AppProviderInner({ children }: { children: ReactNode }) {
 
         const items = await AsyncStorage.getItem(COMPLETED_ITEMS_KEY);
         if (items) setCompletedItemsState(JSON.parse(items));
+
+        const cart = await AsyncStorage.getItem(CART_ITEMS_KEY);
+        if (cart) setCartItemsState(JSON.parse(cart));
       } catch (_e) {
         // ignore
       }
@@ -156,6 +174,33 @@ function AppProviderInner({ children }: { children: ReactNode }) {
     [completedItems]
   );
 
+  const addToCart = useCallback((item: CartItem) => {
+    setCartItemsState((prev) => {
+      if (prev.some((c) => c.id === item.id)) return prev;
+      const next = [...prev, item];
+      AsyncStorage.setItem(CART_ITEMS_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const removeFromCart = useCallback((id: string) => {
+    setCartItemsState((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      AsyncStorage.setItem(CART_ITEMS_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setCartItemsState([]);
+    AsyncStorage.removeItem(CART_ITEMS_KEY);
+  }, []);
+
+  const isInCart = useCallback(
+    (id: string) => cartItems.some((c) => c.id === id),
+    [cartItems]
+  );
+
   return (
     <AppContext.Provider
       value={{
@@ -164,10 +209,15 @@ function AppProviderInner({ children }: { children: ReactNode }) {
         experienceLevel,
         completedItems,
         isLoading,
+        cartItems,
         setSelectedRoleId,
         setExperienceLevel,
         toggleCompletedItem,
         isItemCompleted,
+        addToCart,
+        removeFromCart,
+        clearCart,
+        isInCart,
       }}
     >
       {children}

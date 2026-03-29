@@ -34,9 +34,10 @@ function getRiskBg(level: string) {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { selectedRoleId, completedItems } = useAppContext();
+  const { selectedRoleId, completedItems, cartItems } = useAppContext();
   const { data: roles, isLoading } = useListRoles();
   const selectedRole = roles?.find((r) => r.id === selectedRoleId);
+  const cartCount = cartItems.length;
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
@@ -54,8 +55,24 @@ export default function HomeScreen() {
         resizeMode="cover"
       >
         <View style={styles.heroOverlay} />
-        <Text style={styles.greeting}>AI Proof</Text>
-        <Text style={styles.subtitle}>Your IT career</Text>
+        <View style={styles.heroTopRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.greeting}>AI Proof</Text>
+            <Text style={styles.subtitle}>Your IT career</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.cartIconBtn}
+            onPress={() => router.push("/(tabs)/cart")}
+            activeOpacity={0.7}
+          >
+            <Feather name="shopping-cart" size={22} color="#fff" />
+            {cartCount > 0 && (
+              <View style={styles.cartBadge}>
+                <Text style={styles.cartBadgeText}>{cartCount > 9 ? "9+" : cartCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
       </ImageBackground>
 
       <View style={styles.content}>
@@ -129,11 +146,24 @@ export default function HomeScreen() {
                 <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.linkRow, { borderBottomWidth: 0 }]}
+                style={styles.linkRow}
                 onPress={() => router.push("/(tabs)/emerging")}
               >
                 <Feather name="star" size={18} color={C.textSecondary} />
                 <Text style={styles.linkText}>PersonAIize</Text>
+                <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.linkRow, { borderBottomWidth: 0 }]}
+                onPress={() => router.push("/(tabs)/cart")}
+              >
+                <Feather name="shopping-cart" size={18} color={C.textSecondary} />
+                <Text style={styles.linkText}>Shopping Cart</Text>
+                {cartCount > 0 && (
+                  <View style={styles.linkBadge}>
+                    <Text style={styles.linkBadgeText}>{cartCount}</Text>
+                  </View>
+                )}
                 <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
               </TouchableOpacity>
             </View>
@@ -149,8 +179,12 @@ const styles = StyleSheet.create({
   heroBg: { width: SCREEN_WIDTH, paddingHorizontal: 20, paddingBottom: 40 },
   heroImage: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.35)" },
-  greeting: { fontSize: 32, fontFamily: "Inter_700Bold", color: "#fff", marginTop: 16, zIndex: 1 },
-  subtitle: { fontSize: 16, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.8)", marginTop: 4, zIndex: 1 },
+  heroTopRow: { flexDirection: "row", alignItems: "flex-start", zIndex: 1 },
+  greeting: { fontSize: 32, fontFamily: "Inter_700Bold", color: "#fff", marginTop: 16 },
+  subtitle: { fontSize: 16, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.8)", marginTop: 4 },
+  cartIconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginTop: 16 },
+  cartBadge: { position: "absolute", top: -2, right: -2, backgroundColor: "#EF4444", borderRadius: 10, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  cartBadgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
   content: { paddingHorizontal: 20, marginTop: -16, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: C.background, paddingTop: 24 },
   card: { backgroundColor: C.surface, borderRadius: 16, padding: 20, marginBottom: 16, shadowColor: C.cardShadow, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8, elevation: 2 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
@@ -169,4 +203,6 @@ const styles = StyleSheet.create({
   ctaButtonText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
   linkText: { flex: 1, fontSize: 15, fontFamily: "Inter_500Medium", color: C.text },
+  linkBadge: { backgroundColor: C.tint, borderRadius: 10, minWidth: 20, height: 20, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  linkBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
 });

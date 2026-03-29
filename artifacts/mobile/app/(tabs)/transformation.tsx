@@ -4,7 +4,6 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  Linking,
   Platform,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -15,8 +14,6 @@ import { useAppContext } from "@/contexts/AppContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-
-const STRIPE_LINK = "https://buy.stripe.com/test_placeholder";
 
 function getRiskColor(level: string) {
   if (level === "High") return C.riskHigh;
@@ -67,15 +64,23 @@ function TrainingTier({ tier, content, itemKey, completed, onToggle, icon, color
 
 export default function TransformationScreen() {
   const insets = useSafeAreaInsets();
-  const { selectedRoleId, experienceLevel, toggleCompletedItem, isItemCompleted } = useAppContext();
+  const { selectedRoleId, experienceLevel, toggleCompletedItem, isItemCompleted, addToCart, isInCart } = useAppContext();
   const { data: roles } = useListRoles();
   const selectedRole = roles?.find((r) => r.id === selectedRoleId);
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
-  const handleBuy = () => {
-    Linking.openURL(STRIPE_LINK);
+  const handleAddToCart = () => {
+    if (!selectedRole) return;
+    if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    addToCart({
+      id: `role-plan-${selectedRole.id}`,
+      name: `${selectedRole.name} Training`,
+      description: `Complete training plan for ${selectedRole.transformedRole || selectedRole.name}`,
+      price: 249.99,
+      type: "role-training",
+    });
   };
 
   if (!selectedRole) {
@@ -84,7 +89,7 @@ export default function TransformationScreen() {
         <Feather name="search" size={48} color={C.tabIconDefault} />
         <Text style={styles.emptyTitle}>No Role Selected</Text>
         <Text style={styles.emptyText}>
-          Go to the Risk Analyzer tab to select and analyze your current IT role first.
+          Go to the AI Impact tab to select and analyze your current IT role first.
         </Text>
       </View>
     );
@@ -92,6 +97,7 @@ export default function TransformationScreen() {
 
   const isHighRisk = selectedRole.riskLevel === "High";
   const plan = selectedRole.trainingPlan;
+  const inCart = isInCart(`role-plan-${selectedRole.id}`);
 
   const tiers = [
     { tier: "Beginner", content: plan.beginner, icon: "book-open" as const, color: "#22C55E" },
@@ -185,9 +191,13 @@ export default function TransformationScreen() {
         ))}
       </View>
 
-      <TouchableOpacity style={styles.buyBtn} onPress={handleBuy} activeOpacity={0.7}>
-        <Feather name="shopping-cart" size={18} color="#fff" />
-        <Text style={styles.buyBtnText}>Buy Training Plan</Text>
+      <TouchableOpacity
+        style={[styles.buyBtn, inCart && styles.buyBtnAdded]}
+        onPress={() => !inCart && handleAddToCart()}
+        activeOpacity={inCart ? 1 : 0.7}
+      >
+        <Feather name={inCart ? "check" : "shopping-cart"} size={18} color="#fff" />
+        <Text style={styles.buyBtnText}>{inCart ? "Added to Cart" : "Add to Cart"}</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -233,5 +243,6 @@ const styles = StyleSheet.create({
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   checkboxChecked: { backgroundColor: C.success, borderColor: C.success },
   buyBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: C.tintDark, borderRadius: 12, paddingVertical: 16, marginBottom: 16 },
+  buyBtnAdded: { backgroundColor: C.success },
   buyBtnText: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
 });

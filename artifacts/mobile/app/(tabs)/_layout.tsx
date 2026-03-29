@@ -5,9 +5,24 @@ import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { Platform, StyleSheet, View, Text, useColorScheme } from "react-native";
 
 import Colors from "@/constants/colors";
+import { useAppContext } from "@/contexts/AppContext";
+
+function CartBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <View style={badgeStyles.badge}>
+      <Text style={badgeStyles.badgeText}>{count > 9 ? "9+" : count}</Text>
+    </View>
+  );
+}
+
+const badgeStyles = StyleSheet.create({
+  badge: { position: "absolute", top: -4, right: -10, backgroundColor: "#EF4444", borderRadius: 10, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+});
 
 function NativeTabLayout() {
   return (
@@ -28,6 +43,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "star", selected: "star.fill" }} />
         <Label>PersonAIize</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="cart">
+        <Icon sf={{ default: "cart", selected: "cart.fill" }} />
+        <Label>Cart</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -37,6 +56,8 @@ function ClassicTabLayout() {
   const isDark = colorScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
+  const { cartItems } = useAppContext();
+  const cartCount = cartItems.length;
 
   return (
     <Tabs
@@ -115,6 +136,22 @@ function ClassicTabLayout() {
             ) : (
               <Feather name="star" size={22} color={color} />
             ),
+        }}
+      />
+      <Tabs.Screen
+        name="cart"
+        options={{
+          title: "Cart",
+          tabBarIcon: ({ color }) => (
+            <View>
+              {isIOS ? (
+                <SymbolView name="cart" tintColor={color} size={24} />
+              ) : (
+                <Feather name="shopping-cart" size={22} color={color} />
+              )}
+              <CartBadge count={cartCount} />
+            </View>
+          ),
         }}
       />
     </Tabs>
