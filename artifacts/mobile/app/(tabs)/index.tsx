@@ -47,8 +47,8 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 100 + webBottomPad }}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.greeting}>AI Career Impact</Text>
-      <Text style={styles.subtitle}>Understand how AI affects your IT career</Text>
+      <Text style={styles.greeting}>AI Proof</Text>
+      <Text style={styles.subtitle}>Your IT career</Text>
 
       {isLoading ? (
         <ActivityIndicator size="large" color={C.tint} style={{ marginTop: 40 }} />
@@ -131,7 +131,7 @@ export default function HomeScreen() {
               onPress={() => router.push("/(tabs)/analyzer")}
             >
               <Feather name="search" size={18} color={C.textSecondary} />
-              <Text style={styles.linkText}>Role Risk Analyzer</Text>
+              <Text style={styles.linkText}>AI Impact</Text>
               <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
             </TouchableOpacity>
             <TouchableOpacity

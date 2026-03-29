@@ -18,7 +18,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="analyzer">
         <Icon sf={{ default: "magnifyingglass", selected: "magnifyingglass" }} />
-        <Label>Analyzer</Label>
+        <Label>AI Impact</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="transformation">
         <Icon sf={{ default: "arrow.triangle.2.circlepath", selected: "arrow.triangle.2.circlepath" }} />
@@ -84,7 +84,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="analyzer"
         options={{
-          title: "Analyzer",
+          title: "AI Impact",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="magnifyingglass" tintColor={color} size={24} />
