@@ -105,20 +105,32 @@ export default function EmergingScreen() {
                       <Text style={styles.expBadge}>{experienceLevel}</Text>
                     </View>
 
+                    <View style={styles.personalNote}>
+                      <Feather name="info" size={14} color={C.tint} />
+                      <Text style={styles.personalNoteText}>
+                        Start with the {experienceLevel} tier based on your experience level.
+                      </Text>
+                    </View>
+
                     {(["beginner", "intermediate", "advanced"] as const).map((tier) => {
                       const itemKey = `emerging-${role.id}-${tier}`;
                       const completed = isItemCompleted(itemKey);
                       const icons = { beginner: "book-open" as const, intermediate: "code" as const, advanced: "award" as const };
                       const colors = { beginner: "#22C55E", intermediate: "#F59E0B", advanced: "#8B5CF6" };
+                      const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
+                      const isRecommended = tierLabel === experienceLevel;
                       return (
-                        <View key={tier} style={styles.tierCard}>
+                        <View key={tier} style={[styles.tierCard, isRecommended && styles.tierCardRecommended]}>
                           <View style={styles.tierHeader}>
                             <View style={[styles.tierIcon, { backgroundColor: colors[tier] + "15" }]}>
                               <Feather name={icons[tier]} size={16} color={colors[tier]} />
                             </View>
-                            <Text style={styles.tierTitle}>
-                              {tier.charAt(0).toUpperCase() + tier.slice(1)}
-                            </Text>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.tierTitle}>{tierLabel}</Text>
+                              {isRecommended && (
+                                <Text style={styles.recommendedLabel}>Recommended for you</Text>
+                              )}
+                            </View>
                             <TouchableOpacity
                               onPress={() => {
                                 if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -170,10 +182,14 @@ const styles = StyleSheet.create({
   skillText: { fontSize: 12, fontFamily: "Inter_500Medium", color: C.tint },
   trainingCard: { marginTop: 20 },
   expBadge: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: C.tint, backgroundColor: C.tint + "15", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, overflow: "hidden" },
+  personalNote: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: C.tint + "08", padding: 12, borderRadius: 10, marginBottom: 12 },
+  personalNoteText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: C.tint, lineHeight: 18 },
   tierCard: { backgroundColor: C.background, borderRadius: 12, padding: 14, marginBottom: 8 },
+  tierCardRecommended: { borderWidth: 2, borderColor: C.tint + "40", backgroundColor: C.tint + "05" },
   tierHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 },
   tierIcon: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  tierTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: C.text, flex: 1 },
+  tierTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: C.text },
+  recommendedLabel: { fontSize: 11, fontFamily: "Inter_500Medium", color: C.tint },
   tierContent: { fontSize: 13, fontFamily: "Inter_400Regular", color: C.textSecondary, lineHeight: 20 },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   checkboxChecked: { backgroundColor: C.success, borderColor: C.success },

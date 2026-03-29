@@ -38,17 +38,21 @@ interface TrainingTierProps {
   onToggle: () => void;
   icon: "book-open" | "code" | "award";
   color: string;
+  isRecommended: boolean;
 }
 
-function TrainingTier({ tier, content, itemKey, completed, onToggle, icon, color }: TrainingTierProps) {
+function TrainingTier({ tier, content, itemKey, completed, onToggle, icon, color, isRecommended }: TrainingTierProps) {
   return (
-    <View style={styles.tierCard}>
+    <View style={[styles.tierCard, isRecommended && styles.tierCardRecommended]}>
       <View style={styles.tierHeader}>
         <View style={[styles.tierIcon, { backgroundColor: color + "15" }]}>
           <Feather name={icon} size={18} color={color} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.tierTitle}>{tier}</Text>
+          {isRecommended && (
+            <Text style={styles.recommendedLabel}>Recommended for you</Text>
+          )}
         </View>
         <TouchableOpacity onPress={onToggle} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
           <View style={[styles.checkbox, completed && styles.checkboxChecked]}>
@@ -151,6 +155,13 @@ export default function TransformationScreen() {
           <Text style={styles.expBadge}>{experienceLevel}</Text>
         </View>
 
+        <View style={styles.personalNote}>
+          <Feather name="info" size={14} color={C.tint} />
+          <Text style={styles.personalNoteText}>
+            Based on your {experienceLevel.toLowerCase()} experience level, we recommend starting with the {experienceLevel} tier below.
+          </Text>
+        </View>
+
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
         </View>
@@ -169,6 +180,7 @@ export default function TransformationScreen() {
             }}
             icon={t.icon}
             color={t.color}
+            isRecommended={t.tier === experienceLevel}
           />
         ))}
       </View>
@@ -209,10 +221,14 @@ const styles = StyleSheet.create({
   progressBar: { height: 6, backgroundColor: C.background, borderRadius: 3, marginBottom: 4, overflow: "hidden" },
   progressFill: { height: "100%", backgroundColor: C.success, borderRadius: 3 },
   progressText: { fontSize: 12, fontFamily: "Inter_500Medium", color: C.textSecondary, marginBottom: 16 },
+  personalNote: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: C.tint + "08", padding: 12, borderRadius: 10, marginBottom: 12 },
+  personalNoteText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: C.tint, lineHeight: 18 },
   tierCard: { backgroundColor: C.background, borderRadius: 12, padding: 16, marginBottom: 12 },
+  tierCardRecommended: { borderWidth: 2, borderColor: C.tint + "40", backgroundColor: C.tint + "05" },
   tierHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
   tierIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tierTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: C.text },
+  recommendedLabel: { fontSize: 11, fontFamily: "Inter_500Medium", color: C.tint },
   tierContent: { fontSize: 13, fontFamily: "Inter_400Regular", color: C.textSecondary, lineHeight: 20 },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   checkboxChecked: { backgroundColor: C.success, borderColor: C.success },

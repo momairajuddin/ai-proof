@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setBaseUrl } from "@workspace/api-client-react";
+import { setBaseUrl, useGetProgress, useSaveProgress } from "@workspace/api-client-react";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
 
@@ -29,12 +29,22 @@ interface AppState {
 
 const AppContext = createContext<AppState | undefined>(undefined);
 
-export function AppProvider({ children }: { children: ReactNode }) {
+function AppProviderInner({ children }: { children: ReactNode }) {
   const [deviceId, setDeviceId] = useState("");
   const [selectedRoleId, setSelectedRoleIdState] = useState<number | null>(null);
   const [experienceLevel, setExperienceLevelState] = useState<ExperienceLevel>("Beginner");
   const [completedItems, setCompletedItemsState] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [localReady, setLocalReady] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { data: serverProgress, isSuccess: serverFetched } = useGetProgress(
+    { deviceId },
+    { query: { enabled: !!deviceId && localReady } }
+  );
+
+  const { mutate: saveProgressMutate } = useSaveProgress();
 
   useEffect(() => {
     (async () => {
@@ -54,34 +64,92 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
         const items = await AsyncStorage.getItem(COMPLETED_ITEMS_KEY);
         if (items) setCompletedItemsState(JSON.parse(items));
-      } catch (e) {
-        // ignore storage errors
+      } catch (_e) {
+        // ignore
       }
       setIsLoading(false);
+      setLocalReady(true);
     })();
   }, []);
 
-  const setSelectedRoleId = useCallback(async (id: number | null) => {
-    setSelectedRoleIdState(id);
-    if (id !== null) {
-      await AsyncStorage.setItem(SELECTED_ROLE_KEY, id.toString());
-    } else {
-      await AsyncStorage.removeItem(SELECTED_ROLE_KEY);
+  useEffect(() => {
+    if (!localReady || !serverFetched || hydrated) return;
+
+    if (serverProgress) {
+      const serverRole = serverProgress.selectedRoleId ?? null;
+      setSelectedRoleIdState(serverRole);
+      if (serverRole !== null) {
+        AsyncStorage.setItem(SELECTED_ROLE_KEY, serverRole.toString());
+      } else {
+        AsyncStorage.removeItem(SELECTED_ROLE_KEY);
+      }
+
+      const serverLevel = (serverProgress.experienceLevel as ExperienceLevel) || "Beginner";
+      setExperienceLevelState(serverLevel);
+      AsyncStorage.setItem(EXPERIENCE_LEVEL_KEY, serverLevel);
+
+      const serverItems = serverProgress.completedItems || [];
+      setCompletedItemsState(serverItems);
+      AsyncStorage.setItem(COMPLETED_ITEMS_KEY, JSON.stringify(serverItems));
     }
-  }, []);
 
-  const setExperienceLevel = useCallback(async (level: ExperienceLevel) => {
-    setExperienceLevelState(level);
-    await AsyncStorage.setItem(EXPERIENCE_LEVEL_KEY, level);
-  }, []);
+    setHydrated(true);
+  }, [localReady, serverFetched, hydrated, serverProgress]);
 
-  const toggleCompletedItem = useCallback(async (item: string) => {
-    setCompletedItemsState((prev) => {
-      const next = prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item];
-      AsyncStorage.setItem(COMPLETED_ITEMS_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  const syncToServer = useCallback(
+    (roleId: number | null, level: ExperienceLevel, items: string[]) => {
+      if (!deviceId || !hydrated) return;
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = setTimeout(() => {
+        saveProgressMutate({
+          data: {
+            deviceId,
+            selectedRoleId: roleId ?? undefined,
+            experienceLevel: level,
+            completedItems: items,
+          },
+        });
+      }, 500);
+    },
+    [deviceId, hydrated, saveProgressMutate]
+  );
+
+  const setSelectedRoleId = useCallback(
+    (id: number | null) => {
+      setSelectedRoleIdState(id);
+      if (id !== null) {
+        AsyncStorage.setItem(SELECTED_ROLE_KEY, id.toString());
+      } else {
+        AsyncStorage.removeItem(SELECTED_ROLE_KEY);
+      }
+      setCompletedItemsState((prev) => {
+        syncToServer(id, experienceLevel, prev);
+        return prev;
+      });
+    },
+    [experienceLevel, syncToServer]
+  );
+
+  const setExperienceLevel = useCallback(
+    (level: ExperienceLevel) => {
+      setExperienceLevelState(level);
+      AsyncStorage.setItem(EXPERIENCE_LEVEL_KEY, level);
+      syncToServer(selectedRoleId, level, completedItems);
+    },
+    [selectedRoleId, completedItems, syncToServer]
+  );
+
+  const toggleCompletedItem = useCallback(
+    (item: string) => {
+      setCompletedItemsState((prev) => {
+        const next = prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item];
+        AsyncStorage.setItem(COMPLETED_ITEMS_KEY, JSON.stringify(next));
+        syncToServer(selectedRoleId, experienceLevel, next);
+        return next;
+      });
+    },
+    [selectedRoleId, experienceLevel, syncToServer]
+  );
 
   const isItemCompleted = useCallback(
     (item: string) => completedItems.includes(item),
@@ -105,6 +173,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {children}
     </AppContext.Provider>
   );
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  return <AppProviderInner>{children}</AppProviderInner>;
 }
 
 export function useAppContext() {

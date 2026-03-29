@@ -73,8 +73,10 @@ Expo React Native mobile app — AI Career Impact analyzer. Helps IT professiona
 
 - 4 tab screens: Home, Risk Analyzer, Transformation/Training, Emerging Roles
 - Uses `@workspace/api-client-react` generated hooks for API calls
-- AsyncStorage for local persistence (device ID, selections, progress)
-- React Context (`contexts/AppContext.tsx`) for shared state
+- Backend progress sync via `useGetProgress`/`useSaveProgress` hooks with server-authoritative hydration
+- AsyncStorage for local cache/fallback (device ID, selections, progress)
+- React Context (`contexts/AppContext.tsx`) for shared state with debounced server sync
+- Experience-level personalization: recommended tier highlighting and personalized notes
 - Placeholder Stripe payment links for training plan purchases
 
 ### `lib/db` (`@workspace/db`)
@@ -110,3 +112,5 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useLis
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+
+- `seed` — Seeds the database with 3 IT roles and 3 emerging AI roles (idempotent, checks existing data before inserting)
