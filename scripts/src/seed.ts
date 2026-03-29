@@ -25,10 +25,10 @@ async function seed() {
         },
       },
       {
-        name: "Software Tester",
+        name: "L1 IT Support Analyst",
         riskLevel: "High",
         explanation:
-          "Manual testing roles are highly susceptible to AI automation. AI can now generate test cases, execute regression tests, identify bugs through visual comparison, and perform exploratory testing faster and more comprehensively than humans.",
+          "L1 IT support roles are highly susceptible to AI automation. AI chatbots and virtual assistants can now handle password resets, troubleshoot common issues, triage tickets, and resolve routine support requests faster and more consistently than humans.",
         transformedRole: null,
         transformedDescription: null,
         trainingPlan: {
