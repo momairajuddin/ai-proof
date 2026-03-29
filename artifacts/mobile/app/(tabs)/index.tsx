@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   heroImage: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.25)" },
   heroActions: { flexDirection: "row", justifyContent: "flex-end", zIndex: 1, gap: 10 },
-  brandLogo: { width: SCREEN_WIDTH - 40, height: 120, alignSelf: "center", zIndex: 1, marginTop: 8 },
+  brandLogo: { width: SCREEN_WIDTH - 40, height: 160, alignSelf: "center", zIndex: 1, marginTop: 8 },
   cartIconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginTop: 16 },
   cartBadge: { position: "absolute", top: -2, right: -2, backgroundColor: "#EF4444", borderRadius: 10, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   cartBadgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
