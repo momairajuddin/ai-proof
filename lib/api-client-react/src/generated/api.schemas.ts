@@ -8,3 +8,73 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface TrainingPlan {
+  beginner: string;
+  intermediate: string;
+  advanced: string;
+}
+
+export type RoleRiskLevel = (typeof RoleRiskLevel)[keyof typeof RoleRiskLevel];
+
+export const RoleRiskLevel = {
+  High: "High",
+  Medium: "Medium",
+  Low: "Low",
+} as const;
+
+export interface Role {
+  id: number;
+  name: string;
+  riskLevel: RoleRiskLevel;
+  explanation: string;
+  transformedRole?: string | null;
+  transformedDescription?: string | null;
+  trainingPlan: TrainingPlan;
+}
+
+export interface EmergingRole {
+  id: number;
+  name: string;
+  description: string;
+  skills: string[];
+  trainingPlan: TrainingPlan;
+}
+
+export type UserProgressExperienceLevel =
+  (typeof UserProgressExperienceLevel)[keyof typeof UserProgressExperienceLevel];
+
+export const UserProgressExperienceLevel = {
+  Beginner: "Beginner",
+  Intermediate: "Intermediate",
+  Advanced: "Advanced",
+} as const;
+
+export interface UserProgress {
+  id: number;
+  deviceId: string;
+  selectedRoleId?: number | null;
+  experienceLevel: UserProgressExperienceLevel;
+  completedItems: string[];
+  updatedAt: string;
+}
+
+export type SaveProgressRequestExperienceLevel =
+  (typeof SaveProgressRequestExperienceLevel)[keyof typeof SaveProgressRequestExperienceLevel];
+
+export const SaveProgressRequestExperienceLevel = {
+  Beginner: "Beginner",
+  Intermediate: "Intermediate",
+  Advanced: "Advanced",
+} as const;
+
+export interface SaveProgressRequest {
+  deviceId: string;
+  selectedRoleId?: number | null;
+  experienceLevel: SaveProgressRequestExperienceLevel;
+  completedItems: string[];
+}
+
+export type GetProgressParams = {
+  deviceId: string;
+};

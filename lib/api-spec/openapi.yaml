@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: roles
+    description: Role risk analysis operations
+  - name: emerging
+    description: Emerging roles operations
+  - name: progress
+    description: User progress operations
 paths:
   /healthz:
     get:
@@ -24,6 +30,109 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /roles:
+    get:
+      operationId: listRoles
+      tags: [roles]
+      summary: List all current IT roles
+      responses:
+        "200":
+          description: List of roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Role"
+  /roles/{id}:
+    get:
+      operationId: getRole
+      tags: [roles]
+      summary: Get a single role by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Role details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+        "404":
+          description: Role not found
+  /emerging-roles:
+    get:
+      operationId: listEmergingRoles
+      tags: [emerging]
+      summary: List all emerging AI-driven roles
+      responses:
+        "200":
+          description: List of emerging roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmergingRole"
+  /emerging-roles/{id}:
+    get:
+      operationId: getEmergingRole
+      tags: [emerging]
+      summary: Get a single emerging role by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Emerging role details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergingRole"
+        "404":
+          description: Emerging role not found
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get user progress
+      parameters:
+        - name: deviceId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+    put:
+      operationId: saveProgress
+      tags: [progress]
+      summary: Save or update user progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveProgressRequest"
+      responses:
+        "200":
+          description: Progress saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +142,108 @@ components:
           type: string
       required:
         - status
-
+    TrainingPlan:
+      type: object
+      properties:
+        beginner:
+          type: string
+        intermediate:
+          type: string
+        advanced:
+          type: string
+      required:
+        - beginner
+        - intermediate
+        - advanced
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        riskLevel:
+          type: string
+          enum: [High, Medium, Low]
+        explanation:
+          type: string
+        transformedRole:
+          type: string
+          nullable: true
+        transformedDescription:
+          type: string
+          nullable: true
+        trainingPlan:
+          $ref: "#/components/schemas/TrainingPlan"
+      required:
+        - id
+        - name
+        - riskLevel
+        - explanation
+        - trainingPlan
+    EmergingRole:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        trainingPlan:
+          $ref: "#/components/schemas/TrainingPlan"
+      required:
+        - id
+        - name
+        - description
+        - skills
+        - trainingPlan
+    UserProgress:
+      type: object
+      properties:
+        id:
+          type: integer
+        deviceId:
+          type: string
+        selectedRoleId:
+          type: integer
+          nullable: true
+        experienceLevel:
+          type: string
+          enum: [Beginner, Intermediate, Advanced]
+        completedItems:
+          type: array
+          items:
+            type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - deviceId
+        - experienceLevel
+        - completedItems
+        - updatedAt
+    SaveProgressRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        selectedRoleId:
+          type: integer
+          nullable: true
+        experienceLevel:
+          type: string
+          enum: [Beginner, Intermediate, Advanced]
+        completedItems:
+          type: array
+          items:
+            type: string
+      required:
+        - deviceId
+        - experienceLevel
+        - completedItems

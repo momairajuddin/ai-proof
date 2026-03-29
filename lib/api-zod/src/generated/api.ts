@@ -14,3 +14,114 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all current IT roles
+ */
+export const ListRolesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  riskLevel: zod.enum(["High", "Medium", "Low"]),
+  explanation: zod.string(),
+  transformedRole: zod.string().nullish(),
+  transformedDescription: zod.string().nullish(),
+  trainingPlan: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+});
+export const ListRolesResponse = zod.array(ListRolesResponseItem);
+
+/**
+ * @summary Get a single role by ID
+ */
+export const GetRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetRoleResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  riskLevel: zod.enum(["High", "Medium", "Low"]),
+  explanation: zod.string(),
+  transformedRole: zod.string().nullish(),
+  transformedDescription: zod.string().nullish(),
+  trainingPlan: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+});
+
+/**
+ * @summary List all emerging AI-driven roles
+ */
+export const ListEmergingRolesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  skills: zod.array(zod.string()),
+  trainingPlan: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+});
+export const ListEmergingRolesResponse = zod.array(
+  ListEmergingRolesResponseItem,
+);
+
+/**
+ * @summary Get a single emerging role by ID
+ */
+export const GetEmergingRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetEmergingRoleResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  skills: zod.array(zod.string()),
+  trainingPlan: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+});
+
+/**
+ * @summary Get user progress
+ */
+export const GetProgressQueryParams = zod.object({
+  deviceId: zod.coerce.string(),
+});
+
+export const GetProgressResponse = zod.object({
+  id: zod.number(),
+  deviceId: zod.string(),
+  selectedRoleId: zod.number().nullish(),
+  experienceLevel: zod.enum(["Beginner", "Intermediate", "Advanced"]),
+  completedItems: zod.array(zod.string()),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Save or update user progress
+ */
+export const SaveProgressBody = zod.object({
+  deviceId: zod.string(),
+  selectedRoleId: zod.number().nullish(),
+  experienceLevel: zod.enum(["Beginner", "Intermediate", "Advanced"]),
+  completedItems: zod.array(zod.string()),
+});
+
+export const SaveProgressResponse = zod.object({
+  id: zod.number(),
+  deviceId: zod.string(),
+  selectedRoleId: zod.number().nullish(),
+  experienceLevel: zod.enum(["Beginner", "Intermediate", "Advanced"]),
+  completedItems: zod.array(zod.string()),
+  updatedAt: zod.coerce.date(),
+});

@@ -12,6 +12,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
+- **Mobile**: React Native (Expo) - AI Career Impact app
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
@@ -21,7 +22,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── mobile/             # Expo React Native mobile app (AI Career Impact)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -56,11 +58,24 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
 - App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
+- Routes:
+  - `src/routes/health.ts` — `GET /api/healthz`
+  - `src/routes/roles.ts` — `GET /api/roles`, `GET /api/roles/:id` (IT role risk analysis)
+  - `src/routes/emergingRoles.ts` — `GET /api/emerging-roles`, `GET /api/emerging-roles/:id` (AI-driven emerging roles)
+  - `src/routes/progress.ts` — `GET /api/progress?deviceId=`, `PUT /api/progress` (user progress tracking)
 - Depends on: `@workspace/db`, `@workspace/api-zod`
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+
+### `artifacts/mobile` (`@workspace/mobile`)
+
+Expo React Native mobile app — AI Career Impact analyzer. Helps IT professionals understand how AI affects their roles.
+
+- 4 tab screens: Home, Risk Analyzer, Transformation/Training, Emerging Roles
+- Uses `@workspace/api-client-react` generated hooks for API calls
+- AsyncStorage for local persistence (device ID, selections, progress)
+- React Context (`contexts/AppContext.tsx`) for shared state
+- Placeholder Stripe payment links for training plan purchases
 
 ### `lib/db` (`@workspace/db`)
 
@@ -68,9 +83,10 @@ Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client insta
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
+- `src/schema/roles.ts` — IT roles with risk levels, explanations, transformed roles, training plans
+- `src/schema/emergingRoles.ts` — Emerging AI-driven roles with descriptions, skills, training plans
+- `src/schema/userProgress.ts` — User progress tracking (device-based, no auth)
 - `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
 
 Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
 
@@ -89,7 +105,7 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 ### `lib/api-client-react` (`@workspace/api-client-react`)
 
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
+Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useListRoles`, `useListEmergingRoles`, `useSaveProgress`).
 
 ### `scripts` (`@workspace/scripts`)
 

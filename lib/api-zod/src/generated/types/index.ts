@@ -6,4 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./emergingRole";
+export * from "./getProgressParams";
 export * from "./healthStatus";
+export * from "./role";
+export * from "./roleRiskLevel";
+export * from "./saveProgressRequest";
+export * from "./saveProgressRequestExperienceLevel";
+export * from "./trainingPlan";
+export * from "./userProgress";
+export * from "./userProgressExperienceLevel";
