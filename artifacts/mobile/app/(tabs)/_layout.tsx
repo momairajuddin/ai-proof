@@ -22,11 +22,11 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="transformation">
         <Icon sf={{ default: "arrow.triangle.2.circlepath", selected: "arrow.triangle.2.circlepath" }} />
-        <Label>Training</Label>
+        <Label>AI Proof</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="emerging">
         <Icon sf={{ default: "star", selected: "star.fill" }} />
-        <Label>Emerging</Label>
+        <Label>PersonAIize</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -96,7 +96,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="transformation"
         options={{
-          title: "Training",
+          title: "AI Proof",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="arrow.triangle.2.circlepath" tintColor={color} size={24} />
@@ -108,7 +108,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="emerging"
         options={{
-          title: "Emerging",
+          title: "PersonAIize",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="star" tintColor={color} size={24} />
