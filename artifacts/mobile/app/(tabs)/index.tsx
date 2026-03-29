@@ -110,7 +110,7 @@ export default function HomeScreen() {
               activeOpacity={0.7}
             >
               <Feather name="search" size={28} color={C.tint} />
-              <Text style={styles.ctaTitle}>Analyze Your Role</Text>
+              <Text style={styles.ctaTitle}>AI Impact</Text>
               <Text style={styles.ctaSubtext}>
                 Select your IT role to see how AI will impact your career
               </Text>
@@ -139,7 +139,7 @@ export default function HomeScreen() {
               onPress={() => router.push("/(tabs)/transformation")}
             >
               <Feather name="refresh-cw" size={18} color={C.textSecondary} />
-              <Text style={styles.linkText}>Role Transformation</Text>
+              <Text style={styles.linkText}>AI Proof</Text>
               <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
             </TouchableOpacity>
             <TouchableOpacity
@@ -147,7 +147,7 @@ export default function HomeScreen() {
               onPress={() => router.push("/(tabs)/emerging")}
             >
               <Feather name="star" size={18} color={C.textSecondary} />
-              <Text style={styles.linkText}>Emerging Roles</Text>
+              <Text style={styles.linkText}>PersonAIize</Text>
               <Feather name="chevron-right" size={18} color={C.tabIconDefault} />
             </TouchableOpacity>
           </View>
