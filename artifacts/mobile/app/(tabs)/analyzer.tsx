@@ -62,7 +62,7 @@ export default function AnalyzerScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 100 + webBottomPad }}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>Role Risk Analyzer</Text>
+      <Text style={styles.title}>AI Impact Analyzer</Text>
       <Text style={styles.subtitle}>Find out how AI impacts your current role</Text>
 
       {isLoading ? (

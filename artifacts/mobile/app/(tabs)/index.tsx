@@ -21,7 +21,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const QUICK_LINKS = [
   { key: "analyzer", label: "AI Impact", icon: "search" as const, color: "#3B82F6", bg: "#3B82F610", route: "/(tabs)/analyzer" as const },
   { key: "transformation", label: "AI Proof", icon: "refresh-cw" as const, color: "#8B5CF6", bg: "#8B5CF610", route: "/(tabs)/transformation" as const },
-  { key: "emerging", label: "PersonAIize", icon: "star" as const, color: "#F59E0B", bg: "#F59E0B10", route: "/(tabs)/emerging" as const },
+  { key: "emerging", label: "Person AI ize", icon: "star" as const, color: "#F59E0B", bg: "#F59E0B10", route: "/(tabs)/emerging" as const },
   { key: "cart", label: "Cart", icon: "shopping-cart" as const, color: "#22C55E", bg: "#22C55E10", route: "/(tabs)/cart" as const },
 ];
 

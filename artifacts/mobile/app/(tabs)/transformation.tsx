@@ -114,7 +114,7 @@ export default function TransformationScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 100 + webBottomPad }}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>Role Transformation</Text>
+      <Text style={styles.title}>AI Proof</Text>
       <Text style={styles.subtitle}>Your path forward in the AI era</Text>
 
       <View style={[styles.statusCard, { backgroundColor: getRiskBg(selectedRole.riskLevel) }]}>
