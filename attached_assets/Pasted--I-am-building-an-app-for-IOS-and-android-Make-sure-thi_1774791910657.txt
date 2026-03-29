@@ -1,0 +1,129 @@
+
+I am building an app for IOS and android
+Make sure this is public
+Make sure there is a backend database
+Build a simple, low-cost mobile app using React Native (Expo) that analyzes how IT roles are impacted by AI and provides training plans. The app should have 3 main screens and use static JSON data (no backend required).
+
+APP OVERVIEW:
+The app helps users:
+1. Select their current IT role
+2. See if their job has a high, medium, or low chance of elimination due to AI
+3. View a transformed version of their role (if applicable)
+4. Get a personalized training plan
+5. Explore top 3 new AI-driven roles and training paths
+6. Purchase training plans via Stripe payment links
+
+-----------------------------------
+
+TECH REQUIREMENTS:
+- Use React Native with Expo
+- Use functional components and hooks (useState, useEffect)
+- Use simple navigation (React Navigation)
+- Store data in a local JSON file
+- Use AsyncStorage for saving user progress
+- Keep UI clean and minimal
+
+-----------------------------------
+
+DATA STRUCTURE:
+Create a local JSON file with:
+- 3 current roles:
+  - Software Engineer (Low risk → AI-Augmented Engineer)
+  - Software Tester (High risk → No transformation)
+  - Scrum Master (Medium risk → AI Workflow Orchestrator)
+- Each role should include:
+  - risk level (High/Medium/Low)
+  - short explanation
+  - transformed role (if Medium/Low)
+  - training plan (beginner, intermediate, advanced)
+
+- Add 3 emerging roles:
+  - AI Product Strategist
+  - AI QA Engineer
+  - AI Data Pipeline Architect
+- Each with:
+  - description
+  - skills
+  - training plan
+
+-----------------------------------
+
+SCREEN 1: ROLE RISK ANALYZER
+- Dropdown or picker to select role
+- Button: "Analyze"
+- Show result:
+  - Risk level (High/Medium/Low)
+  - Color indicator:
+    - Red = High
+    - Yellow = Medium
+    - Green = Low
+- Show short explanation
+- Button: "View Next Step"
+
+-----------------------------------
+
+SCREEN 2: ROLE TRANSFORMATION + TRAINING
+- Show transformed role (if Medium/Low risk)
+- If High risk, show message: "This role is likely to be replaced"
+- Display:
+  - New role name
+  - Description
+  - Training plan split into:
+    - Beginner
+    - Intermediate
+    - Advanced
+- Add progress tracker (checkbox or % complete)
+- Button: "Buy Training Plan"
+  - Use a placeholder Stripe payment link
+
+-----------------------------------
+
+SCREEN 3: EMERGING ROLES
+- List top 3 new roles
+- Each item clickable
+- On click:
+  - Show role description
+  - Skills required
+  - Training plan
+- Button: "Buy Training Plan"
+
+-----------------------------------
+
+ADDITIONAL FEATURES:
+- Simple Home/Dashboard screen showing:
+  - Selected role
+  - Risk level
+  - Saved progress
+- Save user selections using AsyncStorage
+- Basic personalization:
+  - Ask user experience level (Beginner/Intermediate/Advanced)
+  - Adjust training difficulty text accordingly
+
+-----------------------------------
+
+UI REQUIREMENTS:
+- Clean and minimal design
+- Use cards for displaying results
+- Use basic styling (no heavy UI libraries)
+- Make it mobile-friendly
+
+-----------------------------------
+
+NAVIGATION:
+- Use stack or tab navigation:
+  - Home
+  - Risk Analyzer
+  - Transformation
+  - Emerging Roles
+
+-----------------------------------
+
+DELIVERABLE:
+Generate full working code including:
+- App.js
+- Navigation setup
+- Screens
+- JSON data file
+- Styles
+
+Ensure the app runs directly in Expo with minimal setup.
