@@ -158,14 +158,25 @@ export default function AnalyzerScreen() {
                 </View>
               )}
 
-              <TouchableOpacity
-                style={styles.nextBtn}
-                onPress={() => router.push("/(tabs)/transformation")}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.nextBtnText}>Evolve</Text>
-                <Feather name="arrow-right" size={18} color="#fff" />
-              </TouchableOpacity>
+              {selectedRole.riskLevel === "High" ? (
+                <TouchableOpacity
+                  style={[styles.nextBtn, styles.personAIizeBtn]}
+                  onPress={() => router.push("/(tabs)/emerging")}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.nextBtnText}>Person AI ize</Text>
+                  <Feather name="star" size={18} color="#fff" />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.nextBtn}
+                  onPress={() => router.push("/(tabs)/transformation")}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.nextBtnText}>Evolve</Text>
+                  <Feather name="arrow-right" size={18} color="#fff" />
+                </TouchableOpacity>
+              )}
             </View>
           )}
         </>
@@ -200,5 +211,6 @@ const styles = StyleSheet.create({
   transformLabel: { fontSize: 11, fontFamily: "Inter_500Medium", color: C.textSecondary },
   transformName: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: C.tint },
   nextBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: C.tint, borderRadius: 12, paddingVertical: 14 },
+  personAIizeBtn: { backgroundColor: "#F59E0B" },
   nextBtnText: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
 });
